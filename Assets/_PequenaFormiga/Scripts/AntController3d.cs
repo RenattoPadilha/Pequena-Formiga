@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody))]
 public partial class AntController3d : MonoBehaviour
 {
+    private PlayerController controls;
     private CapsuleCollider capsule;
 
     [Header("Movement")]
@@ -26,6 +27,15 @@ public partial class AntController3d : MonoBehaviour
     private Vector3 inputDirection;
     private AntStamina stamina;
 
+    [Header("Collection")]
+    [SerializeField, Min(0.1f)]
+    private float collectionRadius = 1.5f;
+
+    [SerializeField]
+    private LayerMask collectibleLayer;
+
+    private AntInventory inventory;
+
     public bool IsRunning { get; private set; }
 
     private void Awake()
@@ -33,10 +43,31 @@ public partial class AntController3d : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         capsule = GetComponent<CapsuleCollider>();
         stamina = GetComponent<AntStamina>();
+        inventory = GetComponent<AntInventory>();
 
         rb.interpolation = RigidbodyInterpolation.Interpolate;
         rb.constraints |= RigidbodyConstraints.FreezeRotationX;
         rb.constraints |= RigidbodyConstraints.FreezeRotationZ;
+
+        controls = new PlayerController();
+        controls.Map.Enable();
+
+        controls.Map.Interact.performed += OnInteract;
+    }
+
+    private void OnInteract(
+        UnityEngine.InputSystem.InputAction.CallbackContext context)
+    {
+        TryFindNearestCollectible();
+    }
+
+    private void OnDestroy()
+    {
+        if (controls != null)
+        {
+            controls.Map.Interact.performed -= OnInteract;
+            controls.Dispose();
+        }
     }
 
     private void Update()
