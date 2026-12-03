@@ -26,38 +26,128 @@ public partial class AntController3d
 
     private void TryStartClimbing()
     {
-        Vector3 origin = transform.position + Vector3.up * 0.5f;
-
-        Vector3 direction = visual != null
+        Vector3 forward = visual != null
             ? visual.forward
             : transform.forward;
 
-        if (!Physics.Raycast(
-            origin,
-            direction,
-            out RaycastHit hit,
-            climbDetectionDistance,
-            Physics.DefaultRaycastLayers,
-            QueryTriggerInteraction.Ignore))
+        forward.Normalize();
+
+        RaycastHit hit;
+        bool foundSurface = false;
+        bool detectedFromEdge = false;
+
+        // PRIMEIRA TENTATIVA:
+        // Detecção convencional, preservando a lógica original.
+        Vector3 normalOrigin = transform.position + Vector3.up * 0.5f;
+
+        Debug.DrawRay(
+            normalOrigin,
+            forward * climbDetectionDistance,
+            Color.red,
+            3f
+        );
+
+        if (TryDetectVerticalSurface(
+            normalOrigin,
+            forward,
+            out hit))
         {
+            foundSurface = true;
+        }
+
+        // SEGUNDA TENTATIVA:
+        // Detecção da face lateral da plataforma.
+        if (!foundSurface)
+        {
+            CapsuleCollider capsule = GetComponent<CapsuleCollider>();
+
+            if (capsule != null)
+            {
+                Bounds bounds = capsule.bounds;
+
+                float frontExtent =
+                    Mathf.Abs(forward.x) * bounds.extents.x +
+                    Mathf.Abs(forward.z) * bounds.extents.z;
+
+                Vector3 edgeOrigin = transform.position
+                    + forward * (frontExtent + 0.1f);
+
+                edgeOrigin.y = bounds.min.y - 0.05f;
+
+                Vector3 edgeDirection = -forward;
+
+                Debug.DrawRay(
+                    edgeOrigin,
+                    edgeDirection * climbDetectionDistance,
+                    Color.cyan,
+                    3f
+                );
+
+                if (TryDetectVerticalSurface(
+                    edgeOrigin,
+                    edgeDirection,
+                    out hit))
+                {
+                    foundSurface = true;
+                    detectedFromEdge = true;
+                }
+            }
+        }
+
+        if (!foundSurface)
+        {
+            Debug.Log("Escalada: nenhuma parede vertical detectada.");
             return;
         }
 
-        if (hit.collider.transform.IsChildOf(transform))
-            return;
+        Debug.Log($"Escalada: superfície detectada = {hit.collider.name}");
+
+        // Reposicionamento exclusivo da detecção lateral.
+        if (detectedFromEdge)
+        {
+            CapsuleCollider capsule = GetComponent<CapsuleCollider>();
+
+            if (capsule != null)
+            {
+                Vector3 normal = Vector3.ProjectOnPlane(
+                    hit.normal,
+                    Vector3.up
+                ).normalized;
+
+                float worldRadius = capsule.radius * Mathf.Max(
+                    Mathf.Abs(capsule.transform.lossyScale.x),
+                    Mathf.Abs(capsule.transform.lossyScale.z)
+                );
+
+                Vector3 capsuleCenter =
+                    capsule.transform.TransformPoint(capsule.center);
+
+                Vector3 targetCenter =
+                    hit.point + normal * (worldRadius + 0.03f);
+
+                Vector3 displacement = Vector3.ProjectOnPlane(
+                    targetCenter - capsuleCenter,
+                    Vector3.up
+                );
+
+                rb.position += displacement;
+
+                Debug.Log(
+                    $"Reposicionamento lateral: {displacement}"
+                );
+            }
+        }
 
         isClimbing = true;
 
         climbNormal = hit.normal;
         climbSurfaceCollider = hit.collider;
 
-        // Define a vertical da escalada usando a vertical do mundo.
         climbUp = Vector3.ProjectOnPlane(
             Vector3.up,
             climbNormal
         ).normalized;
 
-        // Define o eixo lateral sobre a superfície.
         climbRight = Vector3.Cross(
             climbNormal,
             climbUp
@@ -69,16 +159,68 @@ public partial class AntController3d
         rb.linearVelocity = Vector3.zero;
         currentHorizontalVelocity = Vector3.zero;
 
-        // A frente do modelo aponta para cima da superfície,
-        // enquanto o eixo superior local fica alinhado à normal.
         if (visual != null)
         {
+            Vector3 facingDirection = detectedFromEdge
+                ? -climbUp
+                : climbUp;
+
             visual.rotation = Quaternion.LookRotation(
-                climbUp,
+                facingDirection,
                 climbNormal
             );
         }
     }
+
+
+    private bool TryDetectVerticalSurface(
+        Vector3 origin,
+        Vector3 direction,
+        out RaycastHit validHit)
+    {
+        validHit = default;
+
+        RaycastHit[] hits = Physics.RaycastAll(
+            origin,
+            direction,
+            climbDetectionDistance,
+            Physics.DefaultRaycastLayers,
+            QueryTriggerInteraction.Ignore
+        );
+
+        float closestDistance = float.MaxValue;
+        bool found = false;
+
+        foreach (RaycastHit hit in hits)
+        {
+            // Ignora o próprio collider e os colliders filhos da formiga.
+            if (hit.collider.transform == transform ||
+                hit.collider.transform.IsChildOf(transform))
+            {
+                continue;
+            }
+
+            // Ignora superfícies horizontais.
+            float verticalAlignment = Mathf.Abs(
+                Vector3.Dot(hit.normal, Vector3.up)
+            );
+
+            if (verticalAlignment > 0.3f)
+                continue;
+
+            if (hit.distance < closestDistance)
+            {
+                closestDistance = hit.distance;
+                validHit = hit;
+                found = true;
+            }
+        }
+
+        return found;
+    }
+
+
+
 
     private void Climb()
     {
@@ -174,10 +316,18 @@ public partial class AntController3d
             }
         }
 
-        // Consome fôlego somente quando existe movimento na parede.
+        // Consome fôlego considerando tempo e distância percorrida.
         if (movement.sqrMagnitude > 0.001f)
         {
-            stamina.ConsumeClimb(Time.fixedDeltaTime);
+            float distance =
+                movement.magnitude *
+                climbSpeed *
+                Time.fixedDeltaTime;
+
+            stamina.ConsumeClimb(
+                Time.fixedDeltaTime,
+                distance
+            );
         }
 
         rb.linearVelocity = Vector3.zero;

@@ -5,6 +5,7 @@ public class Anthill : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private ObjectiveManager objectiveManager;
+    [SerializeField] private LevelController levelController;
 
     private bool phaseCompleted;
 
@@ -45,5 +46,16 @@ public class Anthill : MonoBehaviour
         phaseCompleted = true;
 
         Debug.Log("FASE CONCLUÍDA! A formiga retornou ao formigueiro.");
+
+        if (levelController == null)
+        {
+            Debug.LogError(
+                "LevelController não configurado.",
+                this
+            );
+            return;
+        }
+
+        levelController.ReturnToMap();
     }
 }

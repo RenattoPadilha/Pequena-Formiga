@@ -9,7 +9,9 @@ public class AntStamina : MonoBehaviour
 
     [Header("Consumption")]
     [SerializeField] private float runDrainRate = 15f;
-    [SerializeField] private float climbDrainRate = 10f;
+
+    [SerializeField] private float climbDrainRate = 5f;
+    [SerializeField] private float climbDrainPerMeter = 2.5f;
 
     [Header("Recovery")]
     [SerializeField] private float recoveryRate = 20f;
@@ -41,11 +43,15 @@ public class AntStamina : MonoBehaviour
         Consume(runDrainRate * deltaTime);
     }
 
-    public void ConsumeClimb(float deltaTime)
+    public void ConsumeClimb(float deltaTime, float distance)
     {
-        Consume(climbDrainRate * deltaTime);
-    }
+        float consumption =
+            climbDrainRate * deltaTime +
+            climbDrainPerMeter * Mathf.Max(0f, distance);
 
+        Consume(consumption);
+    }
+    
     public void Recover(float deltaTime)
     {
         if (currentStamina >= maxStamina)
@@ -77,3 +83,4 @@ public class AntStamina : MonoBehaviour
             runLocked = true;
     }
 }
+
