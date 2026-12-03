@@ -25,6 +25,11 @@ public static class MainMenuSceneBuilder
     private const string ForestPrefabs = "Assets/_PequenaFormiga/Prefabs/Environment/Forest";
     private const string GroundMaterialPath = "Assets/_PequenaFormiga/Materials/Environment/MenuGround.mat";
 
+    // Fontes da interface (nome do .ttf em Art/UI/Fonts). Vazio = LiberationSans padrão.
+    public const string DefaultTitleFont = "LuckiestGuy-Regular";
+    public const string DefaultBodyFont = "Baloo2-Variable";
+    private static TMP_FontAsset titleFont, bodyFont;
+
     private static readonly Color Cream = new Color(1f, 0.96f, 0.86f);
     private static readonly Color Accent = new Color(1f, 0.78f, 0.25f);
 
@@ -54,6 +59,11 @@ public static class MainMenuSceneBuilder
 
     private static void Build()
     {
+        string tf = System.Environment.GetEnvironmentVariable("PF_FONT_TITLE") ?? DefaultTitleFont;
+        string bf = System.Environment.GetEnvironmentVariable("PF_FONT_BODY") ?? DefaultBodyFont;
+        titleFont = string.IsNullOrEmpty(tf) ? null : UIFontAssets.GetOrCreate(tf);
+        bodyFont = string.IsNullOrEmpty(bf) ? null : UIFontAssets.GetOrCreate(bf);
+
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
         var ant = CreateAnt();
@@ -263,14 +273,16 @@ public static class MainMenuSceneBuilder
         shadeImg.color = new Color(0.05f, 0.07f, 0.04f, 0.78f);
         shadeImg.raycastTarget = false;
 
-        var title = CreateText("Título", canvasGo.transform, "Pequena\nFormiga", 150, FontStyles.Bold, Cream);
+        var title = CreateText("Título", canvasGo.transform, "Pequena\nFormiga", 150, titleFont ? FontStyles.Normal : FontStyles.Bold, Cream, display: true);
         Anchor(title.rectTransform, new Vector2(0, 1), new Vector2(130, -150), new Vector2(900, 380));
         title.lineSpacing = -18f;
-        title.fontMaterial = LoadTmpMaterial("LiberationSans SDF - Drop Shadow") ?? title.fontSharedMaterial;
+        title.fontSharedMaterial = titleFont ? UIFontAssets.GetOrCreateTitleMaterial(titleFont)
+            : (LoadTmpMaterial("LiberationSans SDF - Drop Shadow") ?? title.fontSharedMaterial);
 
         var tagline = CreateText("Subtítulo", canvasGo.transform,
             "O que para nós é só um jardim tranquilo,\npara ela é um campo de batalha.", 34, FontStyles.Italic, new Color(1, 1, 1, 0.85f));
         Anchor(tagline.rectTransform, new Vector2(0, 1), new Vector2(136, -540), new Vector2(900, 110));
+        tagline.lineSpacing = bodyFont ? -28f : 0f; // a Baloo 2 tem entrelinha alta
 
         var play = CreateButton("Botão Jogar", canvasGo.transform, "Jogar", new Vector2(136, -700));
         var quit = CreateButton("Botão Sair", canvasGo.transform, "Sair", new Vector2(136, -810));
@@ -314,7 +326,7 @@ public static class MainMenuSceneBuilder
         colors.fadeDuration = 0.08f;
         btn.colors = colors;
 
-        var text = CreateText("Texto", rt, label, 44, FontStyles.Bold, Cream);
+        var text = CreateText("Texto", rt, label, 44, titleFont ? FontStyles.Normal : FontStyles.Bold, Cream, display: true);
         var trt = text.rectTransform;
         trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
         trt.offsetMin = new Vector2(36, 0); trt.offsetMax = Vector2.zero;
@@ -328,12 +340,14 @@ public static class MainMenuSceneBuilder
         bottom.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = top, selectOnDown = top };
     }
 
-    private static TextMeshProUGUI CreateText(string name, Transform parent, string content, float size, FontStyles style, Color color)
+    private static TextMeshProUGUI CreateText(string name, Transform parent, string content, float size, FontStyles style, Color color, bool display = false)
     {
         var go = new GameObject(name, typeof(RectTransform));
         go.transform.SetParent(parent, false);
         var t = go.AddComponent<TextMeshProUGUI>();
-        t.font = TMP_Settings.defaultFontAsset != null ? TMP_Settings.defaultFontAsset
+        var custom = display ? titleFont : bodyFont;
+        t.font = custom ? custom
+            : TMP_Settings.defaultFontAsset != null ? TMP_Settings.defaultFontAsset
             : AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
         t.text = content;
         t.fontSize = size;
