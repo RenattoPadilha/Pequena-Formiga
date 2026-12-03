@@ -7,10 +7,13 @@ public class LevelData : ScriptableObject
   [SerializeField] private string levelName;
   [SerializeField] [Min(0)] private int levelNumber = -1;
   [SerializeField] private string sceneName;
+  [Tooltip("Fase visível no mapa, mas que ainda não pode ser jogada")]
+  [SerializeField] private bool isLocked;
 
   public string LevelName => levelName;
   public int LevelNumber => levelNumber;
   public string SceneName => sceneName;
+  public bool IsLocked => isLocked;
 
   public bool IsValid => (!string.IsNullOrEmpty(levelName)) && (levelNumber >= 0) && (!string.IsNullOrEmpty(sceneName));
 

@@ -49,7 +49,7 @@ public class LevelTooltipController : MonoBehaviour
       return;
     }
     levelNameLabel.text = $"Fase {levelData.LevelNumber}: {levelData.LevelName}";
-    actionLabel.text = "Pressione para Entrar";
+    actionLabel.text = levelData.IsLocked ? "Em breve" : "Pressione para Entrar";
     tooltip.alpha = 1;
   }
 

@@ -99,6 +99,8 @@ public class LevelSelectionController : MonoBehaviour
       return;
     if (!currNode || !currNode.HasLevel)
       return;
+    if (currNode.Data.IsLocked)
+      return;
     
     isLoading = true;
     SceneManager.LoadScene(currNode.Data.SceneName);
@@ -151,7 +153,7 @@ public class LevelSelectionController : MonoBehaviour
       
       if (!mapNode.HasLevel)
         continue;
-      if (!Application.CanStreamedLevelBeLoaded(mapNode.Data.SceneName))
+      if (!mapNode.Data.IsLocked && !Application.CanStreamedLevelBeLoaded(mapNode.Data.SceneName))
       {
         Debug.LogError($"Scene Name invalid in {i+1}° array position.\nNode Name: {mapNode.name}\n-Scene Name: {mapNode.Data.SceneName}", this);
         isValid = false;
