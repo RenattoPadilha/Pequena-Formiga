@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_PequenaFormiga/Scenes/MainMenu.unity
+    guid: d466dfc1b83694cf9b6fd5e9cd00cf5c
+  - enabled: 1
     path: Assets/_PequenaFormiga/Scenes/Map.unity
     guid: 24e7804db803f6b4a8ebfe21b1101d42
   - enabled: 1

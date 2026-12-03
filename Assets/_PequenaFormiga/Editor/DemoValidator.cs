@@ -51,6 +51,12 @@ public static class DemoValidator
             }
         }
 
+        if (buildScenes.Count == 0 || buildScenes[0] != "MainMenu")
+        {
+            Debug.LogError("[DemoValidator] A primeira cena do build deve ser MainMenu (tela de início).");
+            errors++;
+        }
+
         if (!buildScenes.Contains("Map"))
         {
             Debug.LogError("[DemoValidator] A cena Map não está no build.");
