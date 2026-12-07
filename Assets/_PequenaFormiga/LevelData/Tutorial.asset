@@ -15,3 +15,4 @@ MonoBehaviour:
   levelName: Tutorial
   levelNumber: 0
   sceneName: MovementScene
+  isLocked: 1
