@@ -50,9 +50,6 @@ public partial class AntController3d : MonoBehaviour
         rb.constraints |= RigidbodyConstraints.FreezeRotationZ;
 
         controls = new PlayerController();
-        controls.Map.Enable();
-
-        controls.Map.Interact.performed += OnInteract;
     }
 
     private void OnInteract(
@@ -61,26 +58,54 @@ public partial class AntController3d : MonoBehaviour
         TryFindNearestCollectible();
     }
 
+        private void OnEnable()
+    {
+        if (controls == null)
+            return;
+
+        controls.Map.Interact.performed += OnInteract;
+        controls.Map.Enable();
+    }
+
+    private void OnDisable()
+    {
+        if (controls == null)
+            return;
+
+        controls.Map.Interact.performed -= OnInteract;
+        controls.Map.Disable();
+    }
+
     private void OnDestroy()
     {
         if (controls != null)
         {
             controls.Map.Interact.performed -= OnInteract;
+            controls.Map.Disable();
             controls.Dispose();
+            controls = null;
         }
     }
+
 
     private void Update()
     {
         ReadInput();
+
+        if (visual != null)
+        {
+            Debug.DrawRay(
+                transform.position,
+                visual.forward * 2f,
+                Color.blue
+            );
+        }
 
         if (Keyboard.current != null &&
             Keyboard.current.qKey.wasPressedThisFrame)
         {
             if (isClimbing)
             {
-                // Primeiro tenta sair pelo topo.
-                // Se não conseguir, tenta sair pela base.
                 if (!TryTransitionToTop())
                 {
                     TryTransitionToGround();
