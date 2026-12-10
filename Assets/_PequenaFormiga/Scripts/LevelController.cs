@@ -109,11 +109,12 @@ public class LevelController : MonoBehaviour
         StartCoroutine(DeathSequence());
     }
 
-    public void ReturnToMap()
+    public void HandlePlayerVictory()
     {
         if (isLoadingScene)
             return;
 
+        GameSession.LevelCompleted(levelData.LevelNumber);
         isLoadingScene = true;
         StartCoroutine(FadeAndLoadScene());
     }

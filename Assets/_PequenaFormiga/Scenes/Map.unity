@@ -56020,6 +56020,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: 196063041eba23944b03121b694d7469, type: 3}
+    - target: {fileID: 2686325098236952054, guid: b75281b191be73d459a3396b9ca273d0, type: 3}
+      propertyPath: normalIcon
+      value: 
+      objectReference: {fileID: 21300000, guid: 196063041eba23944b03121b694d7469, type: 3}
     - target: {fileID: 3603340111480757148, guid: b75281b191be73d459a3396b9ca273d0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 17
@@ -127714,6 +127718,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: c1da5da0aa1a07246841c8604aaee8f7, type: 3}
+    - target: {fileID: 2686325098236952054, guid: b75281b191be73d459a3396b9ca273d0, type: 3}
+      propertyPath: normalIcon
+      value: 
+      objectReference: {fileID: 21300000, guid: c1da5da0aa1a07246841c8604aaee8f7, type: 3}
     - target: {fileID: 3603340111480757148, guid: b75281b191be73d459a3396b9ca273d0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 17
@@ -127801,6 +127809,10 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1555324881703528861, guid: b75281b191be73d459a3396b9ca273d0, type: 3}
       propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: d2e7415909e282f438c5b405f241579c, type: 3}
+    - target: {fileID: 2686325098236952054, guid: b75281b191be73d459a3396b9ca273d0, type: 3}
+      propertyPath: normalIcon
       value: 
       objectReference: {fileID: 21300000, guid: d2e7415909e282f438c5b405f241579c, type: 3}
     - target: {fileID: 3603340111480757148, guid: b75281b191be73d459a3396b9ca273d0, type: 3}
@@ -131265,6 +131277,10 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1555324881703528861, guid: b75281b191be73d459a3396b9ca273d0, type: 3}
       propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 74452cd6c4e59fb488fe5ce4a383b4f3, type: 3}
+    - target: {fileID: 2686325098236952054, guid: b75281b191be73d459a3396b9ca273d0, type: 3}
+      propertyPath: normalIcon
       value: 
       objectReference: {fileID: 21300000, guid: 74452cd6c4e59fb488fe5ce4a383b4f3, type: 3}
     - target: {fileID: 3603340111480757148, guid: b75281b191be73d459a3396b9ca273d0, type: 3}

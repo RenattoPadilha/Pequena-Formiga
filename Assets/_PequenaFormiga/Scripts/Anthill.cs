@@ -64,6 +64,6 @@ public class Anthill : MonoBehaviour
             return;
         }
 
-        levelController.ReturnToMap();
+        levelController.HandlePlayerVictory();
     }
 }
