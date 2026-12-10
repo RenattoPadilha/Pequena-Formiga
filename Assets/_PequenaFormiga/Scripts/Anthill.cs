@@ -7,6 +7,9 @@ public class Anthill : MonoBehaviour
     [SerializeField] private ObjectiveManager objectiveManager;
     [SerializeField] private LevelController levelController;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip phaseCompletedClip;
+
     private bool phaseCompleted;
 
     private void OnTriggerEnter(Collider other)
@@ -46,6 +49,11 @@ public class Anthill : MonoBehaviour
         phaseCompleted = true;
 
         Debug.Log("FASE CONCLUÍDA! A formiga retornou ao formigueiro.");
+
+        if (AudioManager.Instance != null && phaseCompletedClip != null)
+        {
+            AudioManager.Instance.PlaySFX(phaseCompletedClip);
+        }
 
         if (levelController == null)
         {

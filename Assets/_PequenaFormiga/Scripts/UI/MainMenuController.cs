@@ -13,6 +13,12 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private Button playButton;
     [SerializeField] private Button quitButton;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip navigationClip;
+    [SerializeField] private AudioClip confirmClip;
+
+    private GameObject lastSelectedObject;
+
     private bool isLoading;
 
     private void Awake()
@@ -30,6 +36,8 @@ public class MainMenuController : MonoBehaviour
     {
         if (playButton && EventSystem.current)
             EventSystem.current.SetSelectedGameObject(playButton.gameObject);
+        
+        lastSelectedObject = EventSystem.current.currentSelectedGameObject;
     }
 
     private void Update()
@@ -37,10 +45,31 @@ public class MainMenuController : MonoBehaviour
         // Se o mouse "roubar" a seleção (clique no vazio), devolve para o teclado continuar funcionando.
         if (EventSystem.current && EventSystem.current.currentSelectedGameObject == null && playButton)
             EventSystem.current.SetSelectedGameObject(playButton.gameObject);
+        
+        GameObject currentSelected =
+            EventSystem.current != null
+                ? EventSystem.current.currentSelectedGameObject
+                : null;
+
+        if (currentSelected != null &&
+            currentSelected != lastSelectedObject)
+        {
+            if (AudioManager.Instance != null && navigationClip != null)
+            {
+                AudioManager.Instance.PlaySFX(navigationClip);
+            }
+        }
+
+        lastSelectedObject = currentSelected;
     }
 
     public void Play()
     {
+        if (AudioManager.Instance != null && confirmClip != null)
+        {
+            AudioManager.Instance.PlaySFX(confirmClip);
+        }
+
         if (isLoading) return;
         isLoading = true;
         SceneManager.LoadScene(mapSceneName);
@@ -48,10 +77,16 @@ public class MainMenuController : MonoBehaviour
 
     public void Quit()
     {
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
+
+        if (AudioManager.Instance != null && confirmClip != null)
+        {
+            AudioManager.Instance.PlaySFX(confirmClip);
+        }
+
+        #if UNITY_EDITOR
+                UnityEditor.EditorApplication.isPlaying = false;
+        #else
+                Application.Quit();
+        #endif
     }
 }

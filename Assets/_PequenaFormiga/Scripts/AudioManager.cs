@@ -22,6 +22,9 @@ public class AudioManager : MonoBehaviour
     [Header("Ambient")]
     [SerializeField] private AudioClip forestAmbience;
 
+    [Header("Game Over")]
+    [SerializeField] private AudioSource gameOverSource;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -161,5 +164,22 @@ public class AudioManager : MonoBehaviour
             : -80f;
 
         audioMixer.SetFloat(parameter, decibels);
+    }
+
+    public void PlayGameOver(AudioClip clip)
+    {
+        if (clip == null || gameOverSource == null)
+            return;
+
+        gameOverSource.Stop();
+        gameOverSource.clip = clip;
+        gameOverSource.loop = false;
+        gameOverSource.Play();
+    }
+
+    public void StopGameOver()
+    {
+        if (gameOverSource != null)
+            gameOverSource.Stop();
     }
 }

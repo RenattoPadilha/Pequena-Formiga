@@ -34,6 +34,9 @@ public partial class AntController3d : MonoBehaviour
     [SerializeField]
     private LayerMask collectibleLayer;
 
+    [Header("Damage Audio")]
+    [SerializeField] private AudioClip fallDamageClip;
+
     private AntInventory inventory;
 
     public bool IsRunning { get; private set; }
@@ -50,6 +53,8 @@ public partial class AntController3d : MonoBehaviour
         rb.constraints |= RigidbodyConstraints.FreezeRotationZ;
 
         controls = new PlayerController();
+
+        InitializeClimbingAudio();
     }
 
     private void OnInteract(
@@ -58,7 +63,7 @@ public partial class AntController3d : MonoBehaviour
         TryFindNearestCollectible();
     }
 
-        private void OnEnable()
+    private void OnEnable()
     {
         if (controls == null)
             return;
@@ -69,11 +74,12 @@ public partial class AntController3d : MonoBehaviour
 
     private void OnDisable()
     {
-        if (controls == null)
-            return;
+        if (controls != null)
+        {
+            controls.Map.Interact.performed -= OnInteract;
+            controls.Map.Disable();
+        }
 
-        controls.Map.Interact.performed -= OnInteract;
-        controls.Map.Disable();
     }
 
     private void OnDestroy()
@@ -91,6 +97,8 @@ public partial class AntController3d : MonoBehaviour
     private void Update()
     {
         ReadInput();
+
+        UpdateFootsteps();
 
         if (visual != null)
         {
@@ -116,6 +124,8 @@ public partial class AntController3d : MonoBehaviour
                 TryStartClimbing();
             }
         }
+
+        UpdateClimbingAudio();
     }
 
     private void ReadInput()
@@ -250,4 +260,5 @@ public partial class AntController3d : MonoBehaviour
             visual.rotation = targetRotation;
         }
     }
+
 }

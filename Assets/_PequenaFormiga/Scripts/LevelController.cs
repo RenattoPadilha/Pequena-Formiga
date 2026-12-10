@@ -18,6 +18,9 @@ public class LevelController : MonoBehaviour
     [SerializeField] private string mapSceneName;
     [SerializeField, Min(0.1f)] private float fadeDuration = 1.5f;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip gameOverClip;
+
     private bool isLoadingScene;
 
     private void Awake()
@@ -91,6 +94,18 @@ public class LevelController : MonoBehaviour
             return;
 
         isLoadingScene = true;
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.StopMusic();
+            AudioManager.Instance.StopAmbient();
+
+            if (gameOverClip != null)
+            {
+                AudioManager.Instance.PlayGameOver(gameOverClip);
+            }
+        }
+
         StartCoroutine(DeathSequence());
     }
 
@@ -138,9 +153,14 @@ public class LevelController : MonoBehaviour
 
         // Aguarda uma nova tecla ser pressionada.
         while (Keyboard.current == null ||
-               !Keyboard.current.anyKey.wasPressedThisFrame)
+              !Keyboard.current.anyKey.wasPressedThisFrame)
         {
             yield return null;
+        }
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.StopGameOver();
         }
 
         SceneManager.LoadScene(mapSceneName);

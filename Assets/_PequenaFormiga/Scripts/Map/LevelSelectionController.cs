@@ -9,6 +9,10 @@ public class LevelSelectionController : MonoBehaviour
   [Tooltip("O primeiro elemento é o nó inicial")]
   [SerializeField] private MapNode[] allNodes;
 
+  [Header("Audio")]
+  [SerializeField] private AudioClip navigationClip;
+  [SerializeField] private AudioClip confirmClip;
+
   private MapNode currNode;
   private MapNode destinationNode;
   
@@ -102,6 +106,11 @@ public class LevelSelectionController : MonoBehaviour
     if (currNode.Data.IsLocked)
       return;
     
+    if (AudioManager.Instance != null && confirmClip != null)
+    {
+        AudioManager.Instance.PlaySFX(confirmClip);
+    }
+
     isLoading = true;
     SceneManager.LoadScene(currNode.Data.SceneName);
   } 
@@ -118,6 +127,12 @@ public class LevelSelectionController : MonoBehaviour
       return;
 
     destinationNode = destination;
+
+    if (AudioManager.Instance != null && navigationClip != null)
+    {
+        AudioManager.Instance.PlaySFX(navigationClip);
+    }
+
     player.MoveTo(destination.StopPosition);
   } 
   
