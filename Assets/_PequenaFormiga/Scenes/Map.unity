@@ -131043,6 +131043,8 @@ MonoBehaviour:
   - {fileID: 1384917683}
   - {fileID: 1919302916}
   - {fileID: 1792818456}
+  navigationClip: {fileID: 8300000, guid: b8145174813f30b49848605178318bd5, type: 3}
+  confirmClip: {fileID: 8300000, guid: 935f17eec290249499cfd3e2493ad227, type: 3}
 --- !u!213 &2117734903
 Sprite:
   m_ObjectHideFlags: 0

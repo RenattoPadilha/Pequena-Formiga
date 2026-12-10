@@ -317,6 +317,9 @@ public partial class AntController3d
         }
 
         // Consome fôlego considerando tempo e distância percorrida.
+        
+        isClimbingMoving = movement.sqrMagnitude > 0.001f;
+
         if (movement.sqrMagnitude > 0.001f)
         {
             float distance =

@@ -3,6 +3,11 @@ using UnityEngine;
 
 public partial class AntController3d
 {
+
+    [Header("Collection Audio")]
+    [SerializeField] private AudioClip foodCollectionClip;
+    [SerializeField] private AudioClip healingCollectionClip;
+
     private void TryFindNearestCollectible()
     {
         // Utiliza o centro do CapsuleCollider como origem.
@@ -51,10 +56,22 @@ public partial class AntController3d
             {
                 case CollectibleType.ObjectiveFood:
                     inventory.AddObjectiveFood();
+
+                    if (AudioManager.Instance != null && foodCollectionClip != null)
+                    {
+                        AudioManager.Instance.PlaySFX(foodCollectionClip);
+                    }
+
                     break;
 
                 case CollectibleType.Healing:
                     healthComponent.Heal(nearestItem.HealAmount);
+
+                    if (AudioManager.Instance != null && healingCollectionClip != null)
+                    {
+                        AudioManager.Instance.PlaySFX(healingCollectionClip);
+                    }
+
                     break;
             }
 

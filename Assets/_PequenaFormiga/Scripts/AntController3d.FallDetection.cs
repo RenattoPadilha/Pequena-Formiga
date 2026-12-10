@@ -11,6 +11,9 @@ public partial class AntController3d
     [SerializeField, Min(0f)] private float minimumFallDistance = 0.25f;
     [SerializeField] private HealthComponent healthComponent;
 
+    [Header("Fall Audio")]
+    [SerializeField] private AudioClip fallImpactClip;
+
     private void UpdateFallDetection(bool wasGrounded)
     {
         // A escalada e a transição para o topo não contam como queda.
@@ -34,6 +37,12 @@ public partial class AntController3d
 
             if (fallDistance >= minimumFallDistance)
             {
+
+                if (AudioManager.Instance != null && fallImpactClip != null)
+                {
+                    AudioManager.Instance.PlaySFX(fallImpactClip);
+                }
+                
                 float excessDistance = Mathf.Max(
                     0f,
                     fallDistance - safeFallDistance
