@@ -5,10 +5,13 @@ using UnityEngine.UI;
 public class HUDController : MonoBehaviour
 {
 
-    [SerializeField] private Image healthBarFill;
     [SerializeField] private HealthComponent playerHealth;
-    [SerializeField] private TMP_Text healthLabel;
     [SerializeField] private TMP_Text objectiveLabel;
+
+    [Header("Health")]
+    [SerializeField] private Image[] hearts;
+    [SerializeField] private Sprite fullHeart;
+    [SerializeField] private Sprite emptyHeart;
 
     [Header("Stamina")]
     [SerializeField] private AntStamina playerStamina;
@@ -33,17 +36,16 @@ public class HUDController : MonoBehaviour
       //   Debug.LogError("Player Health Component not assigned", this);
       //   isValid = false;
       // }
-      if (!healthLabel)
+      if (!(hearts.Length > 0))
       {
-        Debug.LogError("Health Label not assigned", this);
+        Debug.LogError("Heart UI References not Assigned", this);
         isValid = false;
       }
-      if (!objectiveLabel)
+      if (!fullHeart || !emptyHeart)
       {
-        Debug.LogError("Objective Label not assigned", this);
+        Debug.LogError("Heart Images not correctly assigned", this);
         isValid = false;
       }
-      //TODO: Configurar Objective Trigger quando disponível
 
       if (!foodLabel)
       {
@@ -138,13 +140,8 @@ public class HUDController : MonoBehaviour
 
     private void UpdateHealthLabel(int currHealth, int maxHealth)
     {
-        healthLabel.text = $"Vida: {currHealth}/{maxHealth}";
-
-        if (healthBarFill != null && maxHealth > 0)
-        {
-            healthBarFill.fillAmount =
-                (float)currHealth / maxHealth;
-        }
+      for (int i = 0; i < hearts.Length; i++)
+        hearts[i].sprite = i < currHealth ? fullHeart : emptyHeart;
     }
 
     private void HandleFoodChanged(int currentFood)
@@ -154,11 +151,13 @@ public class HUDController : MonoBehaviour
 
     private void UpdateFoodLabel(int currentFood)
     {
+      return;
         foodLabel.text = $"Comida: {currentFood}/{requiredFood}";
     }
 
     private void HandleGoalCompleted()
     {
+      return;
         objectiveLabel.text =
             "Objetivo cumprido! Retorne ao formigueiro.";
     }

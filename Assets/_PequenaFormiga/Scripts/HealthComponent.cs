@@ -4,7 +4,7 @@ using System;
 public class HealthComponent : MonoBehaviour
 {
   private int currHp;
-  [Min(1)][SerializeField] private int maxHp = 2;
+  [Min(1)][SerializeField] private int maxHp = 3;
 
   public bool IsDead => currHp <= 0;
   public int Current => currHp;
