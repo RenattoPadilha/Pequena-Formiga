@@ -105,6 +105,7 @@ public class HUDController : MonoBehaviour
         }
         else
         {
+          return;
             objectiveLabel.text = $"Objetivo: Coletar {requiredFood} comidas";
         }
     }
