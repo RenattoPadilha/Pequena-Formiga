@@ -4,11 +4,8 @@ using UnityEngine.UI;
 
 public class HUDController : MonoBehaviour
 {
-
-    [SerializeField] private HealthComponent playerHealth;
-    [SerializeField] private TMP_Text objectiveLabel;
-
     [Header("Health")]
+    [SerializeField] private HealthComponent playerHealth;
     [SerializeField] private Image[] hearts;
     [SerializeField] private Sprite fullHeart;
     [SerializeField] private Sprite emptyHeart;
@@ -27,6 +24,8 @@ public class HUDController : MonoBehaviour
     [SerializeField] private TMP_Text foodLabel;
     [SerializeField, Min(1)] private int requiredFood = 5;
     [SerializeField] private ObjectiveManager objectiveManager;
+    [SerializeField] private GameObject collectState;
+    [SerializeField] private GameObject concludedState;
     void Awake()
     {
       bool isValid = true;
@@ -105,8 +104,7 @@ public class HUDController : MonoBehaviour
         }
         else
         {
-          return;
-            objectiveLabel.text = $"Objetivo: Coletar {requiredFood} comidas";
+          HandleFoodChanged(0);
         }
     }
 
@@ -152,14 +150,12 @@ public class HUDController : MonoBehaviour
 
     private void UpdateFoodLabel(int currentFood)
     {
-      return;
-        foodLabel.text = $"Comida: {currentFood}/{requiredFood}";
+      foodLabel.text = $"{currentFood} / {requiredFood}";
     }
 
     private void HandleGoalCompleted()
     {
-      return;
-        objectiveLabel.text =
-            "Objetivo cumprido! Retorne ao formigueiro.";
+      collectState.SetActive(false);
+      concludedState.SetActive(true);
     }
 }
