@@ -22,10 +22,18 @@ public partial class AntController3d : MonoBehaviour
     [SerializeField] private Transform cameraTransform;
     [SerializeField] private Transform visual;
 
+    [Header("Collider Offset")]
+    [SerializeField] private float groundColliderOffset = 0.1f;
+    [SerializeField] private float climbingColliderOffset = 0.1f;
+    [SerializeField] private float climbingDepthOffset = 0f;
+
+    private Vector3 capsuleInitialCenter;
+
     private Rigidbody rb;
     private Vector3 currentHorizontalVelocity;
     private Vector3 inputDirection;
     private AntStamina stamina;
+    private Animator animator;
 
     [Header("Collection")]
     [SerializeField, Min(0.1f)]
@@ -43,10 +51,16 @@ public partial class AntController3d : MonoBehaviour
 
     private void Awake()
     {
+
         rb = GetComponent<Rigidbody>();
         capsule = GetComponent<CapsuleCollider>();
+        capsuleInitialCenter = capsule.center;
         stamina = GetComponent<AntStamina>();
         inventory = GetComponent<AntInventory>();
+
+        animator = visual != null
+            ? visual.GetComponentInParent<Animator>()
+            : null;
 
         rb.interpolation = RigidbodyInterpolation.Interpolate;
         rb.constraints |= RigidbodyConstraints.FreezeRotationX;
@@ -97,6 +111,8 @@ public partial class AntController3d : MonoBehaviour
     private void Update()
     {
         ReadInput();
+
+        UpdateAnimationParameters();
 
         UpdateFootsteps();
 
@@ -189,6 +205,7 @@ public partial class AntController3d : MonoBehaviour
     {
         bool wasGrounded = IsGrounded;
 
+        UpdateColliderOffset();
         UpdateGroundedState();
 
         UpdateFallDetection(wasGrounded);
@@ -202,6 +219,7 @@ public partial class AntController3d : MonoBehaviour
         if (isClimbing)
         {
             Climb();
+            UpdateColliderOffset();
             return;
         }
 
@@ -259,6 +277,64 @@ public partial class AntController3d : MonoBehaviour
 
             visual.rotation = targetRotation;
         }
+    }
+
+    private void UpdateAnimationParameters()
+    {
+        if (animator == null)
+            return;
+
+        float speed;
+
+        if (isClimbing)
+        {
+            speed = isClimbingMoving ? climbSpeed : 0f;
+        }
+        else
+        {
+            Vector3 horizontalVelocity = new Vector3(
+                rb.linearVelocity.x,
+                0f,
+                rb.linearVelocity.z
+            );
+
+            speed = horizontalVelocity.magnitude;
+        }
+
+        animator.SetFloat("Speed", speed);
+
+        float animationSpeed = IsRunning && !isClimbing
+            ? 1.6f
+            : 1f;
+
+        animator.SetFloat("AnimationSpeed", animationSpeed);
+    }
+
+    private void PlayHurtAnimation()
+    {
+        if (animator != null)
+        {
+            animator.SetTrigger("Hurt");
+        }
+    }
+
+    private void UpdateColliderOffset()
+    {
+        Vector3 offset;
+
+        if (isClimbing && visual != null)
+        {
+            offset =
+                climbUp * climbingColliderOffset +
+                climbNormal * climbingDepthOffset;
+        }
+        else
+        {
+            offset = Vector3.up * groundColliderOffset;
+        }
+
+        capsule.center = capsuleInitialCenter +
+            transform.InverseTransformDirection(offset);
     }
 
 }

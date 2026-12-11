@@ -23,10 +23,19 @@ public partial class AntController3d
 
         float supportDistance = halfHeight + radius;
 
+        Vector3 groundColliderCenter =
+            capsuleInitialCenter +
+            transform.InverseTransformDirection(
+                Vector3.up * groundColliderOffset
+            );
+
+        Vector3 colliderCenterOffset =
+            transform.TransformPoint(groundColliderCenter) - transform.position;
+
         Vector3 targetPosition =
             topHit.point
             + Vector3.up * (supportDistance + clearance)
-            - (transform.TransformPoint(capsule.center) - transform.position);
+            - colliderCenterOffset;
 
         // Posiciona a formiga sobre a plataforma.
         rb.position = targetPosition;
@@ -67,6 +76,8 @@ public partial class AntController3d
             $"Transição concluída! Plataforma: {topHit.collider.name}"
         );
 
+        UpdateColliderOffset();
+
         return true;
     }
 
@@ -93,6 +104,12 @@ public partial class AntController3d
 
         Vector3 colliderCenter =
             transform.TransformPoint(capsule.center);
+
+        Vector3 groundColliderCenter =
+            capsuleInitialCenter +
+            transform.InverseTransformDirection(
+                Vector3.up * groundColliderOffset
+            );
 
         // Centro da extremidade inferior da cápsula.
         Vector3 lowerSphereCenter =
@@ -131,8 +148,8 @@ public partial class AntController3d
         // Calcula a posição para apoiar a cápsula sobre o chão.
         float clearance = 0.02f;
 
-        Vector3 colliderCenterOffset =
-            transform.TransformPoint(capsule.center) - transform.position;
+       Vector3 colliderCenterOffset =
+            transform.TransformPoint(groundColliderCenter) - transform.position;
 
         Vector3 targetPosition =
             hit.point +
@@ -178,6 +195,8 @@ public partial class AntController3d
         Debug.Log(
             $"Saída pela base concluída! Chão: {hit.collider.name}"
         );
+
+        UpdateColliderOffset();
     }
 
 }

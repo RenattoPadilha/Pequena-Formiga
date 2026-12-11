@@ -538,6 +538,8 @@ public partial class AntController3d
         isSlipping = false;
         isClimbing = false;
 
+        UpdateColliderOffset();
+
         rb.useGravity = previousUseGravity;
 
         // Desce e se afasta da parede.

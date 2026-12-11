@@ -61,6 +61,8 @@ public partial class AntController3d
                 {
                     healthComponent.TakeDamage(calculatedDamage);
 
+                    PlayHurtAnimation();
+
                     Debug.Log(
                         $"Vida da formiga: {healthComponent.Current}/{healthComponent.Max}"
                     );
